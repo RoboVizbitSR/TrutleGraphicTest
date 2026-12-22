@@ -9,7 +9,7 @@ import turtle
 
 
 FRAME_MS = 16
-PAUSE_MS = 800
+PAUSE_MS = 650
 LIFT = 180
 
 screen = turtle.Screen()
@@ -31,18 +31,18 @@ caption.color("#25374a")
 # Drawing the building first keeps the door and window visible on top of it.
 objects = {
     "building": {
-        "position": [-110, 40], "target": [0, -100],
+        "position": [-330, 40], "target": [0, -100],
         "points": [(-90, -90), (90, -90), (90, 90), (-90, 90)],
         "color": "#82b9e8", "visible": False,
     },
     "roof": {
-        "position": [-330, 40], "target": [0, 35],
+        "position": [-110, 40], "target": [0, 35],
         "points": [(-120, -45), (120, -45), (0, 65)],
         "color": "#df715d", "visible": False,
     },
     "door": {
         "position": [110, 40], "target": [40, -150],
-        "points": [(-22, -40), (22, -40), (22, 40), (-22, 40)],
+        "points": [(-22, -40), (22, -40), (22, 40), (-22, 40)], 
         "color": "#a9754d", "visible": False,
     },
     "window": {
@@ -54,7 +54,7 @@ objects = {
     },
 }
 
-spawn_order = ["roof", "building", "door", "window"]
+spawn_order = ["building", "roof", "door", "window"]
 construction_order = ["building", "roof", "door", "window"]
 
 
@@ -79,11 +79,34 @@ def redraw():
         for px, py in points[1:]:
             pen.goto(x + px, y + py)
         pen.goto(x + points[0][0], y + points[0][1])
+        
         pen.end_fill()
+        
         pen.penup()
+        # Mark each vertex and display its current coordinates.
+        for px, py in (points[::18] if obj is objects["window"] else points):
+            current_x = x + px
+            current_y = y + py
+
+            pen.goto(current_x, current_y)
+            pen.dot(1)
+
+            pen.goto(current_x + 6, current_y + 6)
+            pen.write(
+                f"({current_x:.0f}, {current_y:.0f})",
+                font=("Arial", 9, "normal"),
+            )
     screen.update()
 
+# Instant placement purpose
+# def animate(moves, duration_ms, on_done):
+#     for name, target in moves.items():
+#         objects[name]["position"] = list(target)
 
+#     redraw()
+#     screen.ontimer(on_done, PAUSE_MS)
+
+# Animation
 def animate(moves, duration_ms, on_done):
     """Move one or several objects smoothly to their destination positions."""
     starts = {name: objects[name]["position"][:] for name in moves}
