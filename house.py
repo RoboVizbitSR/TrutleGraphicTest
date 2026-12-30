@@ -1,14 +1,8 @@
-"""Watch four separate shapes assemble into a simple house.
-
-Shapes appear in a row, rise together, then assemble below the row.
-The construction order is building, roof, door, and window.
-"""
-
 import math
 import turtle
 
 
-FRAME_MS = 16
+FRAME_MS = 32
 PAUSE_MS = 650
 LIFT = 180
 
@@ -27,13 +21,15 @@ caption.penup()
 caption.goto(0, 325)
 caption.color("#25374a")
 
+
+
 # Each object has its own position and a local outline centered at (0, 0).
 # Drawing the building first keeps the door and window visible on top of it.
 objects = {
     "building": {
         "position": [-330, 40], "target": [0, -100],
         "points": [(-90, -90), (90, -90), (90, 90), (-90, 90)],
-        "color": "#82b9e8", "visible": False,
+        "color": "#aed3f3", "visible": False,
     },
     "roof": {
         "position": [-110, 40], "target": [0, 35],
@@ -45,8 +41,13 @@ objects = {
         "points": [(-22, -40), (22, -40), (22, 40), (-22, 40)], 
         "color": "#a9754d", "visible": False,
     },
-    "window": {
-        "position": [330, 40], "target": [-40, -65],
+    "window1": {
+        "position": [200, 40], "target": [-40, -130],
+        "points": [(-16, -16), (16, -16), (16, 16), (-16, 16)],
+        "color": "#fff2ad", "visible": False,
+    },
+    "window2": {
+        "position": [300, 40], "target": [-40, -45],
         "points": [(26 * math.cos(math.radians(angle)),
                     26 * math.sin(math.radians(angle)))
                    for angle in range(0, 360, 5)],
@@ -54,8 +55,14 @@ objects = {
     },
 }
 
-spawn_order = ["building", "roof", "door", "window"]
-construction_order = ["building", "roof", "door", "window"]
+# Loop
+start_positions = {
+    name: obj["position"][:]
+    for name, obj in objects.items()
+}
+
+spawn_order = ["building", "roof", "door", "window1", "window2"]
+construction_order = ["building", "roof", "door", "window1", "window2"]
 
 
 def label(text):
@@ -84,18 +91,18 @@ def redraw():
         
         pen.penup()
         # Mark each vertex and display its current coordinates.
-        for px, py in (points[::18] if obj is objects["window"] else points):
-            current_x = x + px
-            current_y = y + py
+        # for px, py in (points[::18] if obj is objects["window"] else points):
+        #     current_x = x + px
+        #     current_y = y + py
 
-            pen.goto(current_x, current_y)
-            pen.dot(1)
+        #     pen.goto(current_x, current_y)
+        #     pen.dot(1)
 
-            pen.goto(current_x + 6, current_y + 6)
-            pen.write(
-                f"({current_x:.0f}, {current_y:.0f})",
-                font=("Arial", 9, "normal"),
-            )
+        #     pen.goto(current_x + 6, current_y + 6)
+        #     pen.write(
+        #         f"({current_x:.0f}, {current_y:.0f})",
+        #         font=("Arial", 9, "normal"),
+        #     )
     screen.update()
 
 # Instant placement purpose
@@ -147,6 +154,14 @@ def lift_objects():
              for name, obj in objects.items()}
     animate(moves, 1400, construct)
 
+# Loop
+def restart():
+    for name, obj in objects.items():
+        obj["position"] = start_positions[name][:]
+        obj["visible"] = False
+
+    redraw()
+    spawn()
 
 def construct(index=0):
     name = construction_order[index]
@@ -156,7 +171,8 @@ def construct(index=0):
         if index + 1 < len(construction_order):
             construct(index + 1)
         else:
-            label("House complete! Close the window to exit.")
+            label("House complete!")
+            screen.ontimer(restart, 1500) #loop
 
     animate({name: objects[name]["target"]}, 1600, next_object)
 
